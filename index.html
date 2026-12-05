@@ -100,7 +100,86 @@ footer a{color:#22c55e;text-decoration:underline}
 </div>
 </div>
 </div>
+<!-- 2027 COUNTDOWN - ANEMAN.SYSTEMS - NO BUTTON, NO ZONE SHOWN -->
+<section id="countdown-2027" style="position:relative; overflow:hidden; background:#050505; border:1px solid #1a1a1a; border-radius:20px; padding:28px 18px; margin:20px 14px; text-align:center; font-family:sans-serif;">
+  <canvas id="aneman-fireworks" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
 
+  <div style="position:relative; z-index:2;">
+    <span style="display:inline-block; background:rgba(0,255,120,0.12); color:#00ff78; border:1px solid rgba(0,255,120,0.3); padding:6px 12px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:1px;">● COUNTDOWN TO 2027</span>
+    
+    <h2 style="color:#fff; font-size:26px; line-height:1.1; margin:16px 0 8px;">Something big drops in <span style="color:#00ff78;">2027.</span></h2>
+    <p style="color:#9ca3af; font-size:14px; margin:0 0 20px;">Stay ready.</p>
+
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <div style="background:#111; border:1px solid #222; border-radius:14px; padding:14px; min-width:68px;">
+        <div id="a-days" style="color:#fff; font-size:24px; font-weight:800;">0</div>
+        <div style="color:#888; font-size:11px;">DAYS</div>
+      </div>
+      <div style="background:#111; border:1px solid #222; border-radius:14px; padding:14px; min-width:68px;">
+        <div id="a-hours" style="color:#fff; font-size:24px; font-weight:800;">0</div>
+        <div style="color:#888; font-size:11px;">HOURS</div>
+      </div>
+      <div style="background:#111; border:1px solid #222; border-radius:14px; padding:14px; min-width:68px;">
+        <div id="a-mins" style="color:#fff; font-size:24px; font-weight:800;">0</div>
+        <div style="color:#888; font-size:11px;">MINS</div>
+      </div>
+      <div style="background:#111; border:1px solid #222; border-radius:14px; padding:14px; min-width:68px;">
+        <div id="a-secs" style="color:#00ff78; font-size:24px; font-weight:800;">0</div>
+        <div style="color:#888; font-size:11px;">SECS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Counts to 1 Jan 2027 00:00:00 in visitor's own local time
+  const target2027 = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+  function updateAnemanCountdown() {
+    const diff = target2027 - new Date().getTime();
+    if (diff <= 0) {
+      document.getElementById("countdown-2027").innerHTML = "<h2 style='color:white; padding:30px;'>Happy 2027 🎉</h2>";
+      return;
+    }
+    document.getElementById("a-days").textContent = Math.floor(diff / (1000*60*60*24));
+    document.getElementById("a-hours").textContent = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+    document.getElementById("a-mins").textContent = Math.floor((diff % (1000*60*60)) / (1000*60));
+    document.getElementById("a-secs").textContent = Math.floor((diff % (1000*60)) / 1000);
+  }
+  setInterval(updateAnemanCountdown, 1000);
+  updateAnemanCountdown();
+
+  // Fireworks inside card only
+  const c = document.getElementById("aneman-fireworks");
+  const ctx = c.getContext("2d");
+  function resize() {
+    const r = document.getElementById("countdown-2027").getBoundingClientRect();
+    c.width = r.width; c.height = r.height;
+  }
+  resize(); window.addEventListener("resize", resize);
+  let parts = [];
+  function launch() {
+    const x = Math.random() * c.width;
+    const y = Math.random() * c.height * 0.6;
+    const colors = ["#00ff78","#ffffff","#ffca3a","#00d4ff","#ff595e"];
+    const col = colors[Math.floor(Math.random()*colors.length)];
+    for (let i=0;i<45;i++){
+      const a = (Math.PI*2*i)/45; const s = Math.random()*3+1;
+      parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:50,color:col});
+    }
+  }
+  function draw() {
+    ctx.clearRect(0,0,c.width,c.height);
+    parts = parts.filter(p=>p.life>0);
+    parts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.life--;
+      ctx.globalAlpha = p.life/50; ctx.fillStyle=p.color;
+      ctx.beginPath(); ctx.arc(p.x,p.y,2.5,0,Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha=1; requestAnimationFrame(draw);
+  }
+  setInterval(launch, 1100); draw();
+</script>
 <div class="wrap">
 <div class="section-title">Services — Systems, not pages</div>
 <div class="section-sub">No commission. You own the system. I maintain it on WhatsApp.</div>
